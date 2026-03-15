@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Screen -->
+  <rect x="10" y="8" width="44" height="30" rx="4" fill="#6366f1"/>
+  <rect x="13" y="11" width="38" height="24" rx="2" fill="#1e1b4b"/>
+  <!-- Keyboard base -->
+  <path d="M6 40 C6 38 8 38 8 38 L56 38 C58 38 58 38 58 40 L60 48 C60 50 58 50 58 50 L6 50 C4 50 4 50 4 48 Z" fill="#4f46e5"/>
+  <!-- Trackpad -->
+  <rect x="24" y="42" width="16" height="5" rx="2" fill="#6366f1" opacity="0.6"/>
+  <!-- Screen glow dot -->
+  <circle cx="32" cy="23" r="6" fill="#3b82f6" opacity="0.8"/>
+  <circle cx="32" cy="23" r="3" fill="white" opacity="0.9"/>
+</svg>
