@@ -1,10 +1,24 @@
 const axios = require('axios');
 const User = require('../models/user.model');
 const { createSendToken } = require('./auth.controller');
+const AppError = require('../utils/AppError');
 
 const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const GOOGLE_USERINFO_URL = "https://www.googleapis.com/oauth2/v3/userinfo";
+
+const sendTokenAndRedirect = (user, message, statusCode, res) => {
+    const isProd = proccess.env.NODE_ENV === "production";
+    const token = user.signToken();
+    res.cookie("ls", token, {
+        maxAge: ms(process.env.JWT_EXPIRE),
+        httpOnly: true,
+        secure: process.env.NODE_ENV !== "dev",
+        sameSite: process.env.NODE_ENV === "prod" ? "none" : "Lax"
+    })
+
+    res.redirect(`${process.env.CLIENT_URL}/products`);
+}
 
 const getGoogleAuthUrl = (req, res) => {
     const params = new URLSearchParams({
@@ -49,7 +63,11 @@ const googleCallback = async (req, res) => {
             }
         });
 
-        const { email, name, picture, sub } = userInfo.data;
+        const { email, name, picture, sub, email_verified } = userInfo.data;
+
+        if (email_verified) {
+            return next(new AppError("email not verified", 400));
+        }
 
         const user = await User.findOne({provider: "google", providerId: sub});
 
@@ -63,10 +81,10 @@ const googleCallback = async (req, res) => {
                 providerId: sub
             })
 
-            createSendToken(newUser, "User created successfully", 201, res);
+            sendTokenAndRedirect(newUser, "User created successfully", 201, res);
         }
 
-        createSendToken(user, "User login succassefuly", 200, res)
+        sendTokenAndRedirect(user, "User login succassefuly", 200, res)
         
     } catch(err) {
         console.log(err);
